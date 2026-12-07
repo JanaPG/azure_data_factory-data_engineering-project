@@ -1,0 +1,22 @@
+{
+	"name": "ds_customers_sink",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_orderitems_sink",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "01 Landing"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileSystem": "raw"
+			}
+		},
+		"schema": {}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

@@ -1,0 +1,16 @@
+{
+	"name": "adf-janaorders-dev-useast",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "eastus",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "d46a7cce-fc50-4286-8743-b58a64e0529e",
+		"tenantId": "14cb712b-4b7f-4305-bfe9-8032542e7076"
+	}
+}

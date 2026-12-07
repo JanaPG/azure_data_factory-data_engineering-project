@@ -1,0 +1,23 @@
+{
+	"name": "ds_orders_sink",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_orderitems_sink",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "01 Landing"
+		},
+		"annotations": [],
+		"type": "Parquet",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileSystem": "raw"
+			},
+			"compressionCodec": "snappy"
+		},
+		"schema": []
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}
