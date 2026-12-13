@@ -1,0 +1,48 @@
+{
+	"name": "ds_cleansed_stores",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_orderitems_sink",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "03 cleansed"
+		},
+		"annotations": [],
+		"type": "Parquet",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"folderPath": "stores",
+				"fileSystem": "cleansed"
+			},
+			"compressionCodec": "snappy"
+		},
+		"schema": [
+			{
+				"name": "ORDER_ID",
+				"type": "UTF8"
+			},
+			{
+				"name": "ORDER_DATETIME",
+				"type": "UTF8"
+			},
+			{
+				"name": "CUSTOMER_ID",
+				"type": "UTF8"
+			},
+			{
+				"name": "STORE_ID",
+				"type": "UTF8"
+			},
+			{
+				"name": "updated_timestamp",
+				"type": "INT96"
+			},
+			{
+				"name": "ORDER_STATUS",
+				"type": "UTF8"
+			}
+		]
+	}
+}

@@ -6,7 +6,7 @@
 			"type": "LinkedServiceReference"
 		},
 		"folder": {
-			"name": "01 Raw"
+			"name": "02 Raw"
 		},
 		"annotations": [],
 		"type": "Json",
