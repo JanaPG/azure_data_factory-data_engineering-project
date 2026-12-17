@@ -6,7 +6,7 @@
 			"type": "LinkedServiceReference"
 		},
 		"folder": {
-			"name": "03 cleansed"
+			"name": "03 Cleansed"
 		},
 		"annotations": [],
 		"type": "Parquet",
@@ -20,28 +20,28 @@
 		},
 		"schema": [
 			{
-				"name": "ORDER_ID",
+				"name": "PRODUCT_ID",
+				"type": "INT_16"
+			},
+			{
+				"name": "PRODUCT_NAME",
 				"type": "UTF8"
 			},
 			{
-				"name": "ORDER_DATETIME",
-				"type": "UTF8"
+				"name": "UNIT_PRICE",
+				"type": "DOUBLE"
 			},
 			{
-				"name": "CUSTOMER_ID",
-				"type": "UTF8"
+				"name": "product_id",
+				"type": "INT32"
 			},
 			{
-				"name": "STORE_ID",
-				"type": "UTF8"
+				"name": "unit_price",
+				"type": "DOUBLE"
 			},
 			{
 				"name": "updated_timestamp",
 				"type": "INT96"
-			},
-			{
-				"name": "ORDER_STATUS",
-				"type": "UTF8"
 			}
 		]
 	}

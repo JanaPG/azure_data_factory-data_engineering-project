@@ -6,7 +6,7 @@
 			"type": "LinkedServiceReference"
 		},
 		"folder": {
-			"name": "03 cleansed"
+			"name": "03 Cleansed"
 		},
 		"annotations": [],
 		"type": "Parquet",
@@ -20,28 +20,28 @@
 		},
 		"schema": [
 			{
-				"name": "ORDER_ID",
+				"name": "order_id",
+				"type": "INT32"
+			},
+			{
+				"name": "order_date",
+				"type": "DATE"
+			},
+			{
+				"name": "customer_id",
+				"type": "INT32"
+			},
+			{
+				"name": "order_status",
 				"type": "UTF8"
 			},
 			{
-				"name": "ORDER_DATETIME",
-				"type": "UTF8"
-			},
-			{
-				"name": "CUSTOMER_ID",
-				"type": "UTF8"
-			},
-			{
-				"name": "STORE_ID",
-				"type": "UTF8"
+				"name": "store_id",
+				"type": "INT32"
 			},
 			{
 				"name": "updated_timestamp",
 				"type": "INT96"
-			},
-			{
-				"name": "ORDER_STATUS",
-				"type": "UTF8"
 			}
 		]
 	}
