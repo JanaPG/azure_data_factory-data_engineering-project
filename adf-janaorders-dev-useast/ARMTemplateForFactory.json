@@ -25,6 +25,57 @@
 	},
 	"resources": [
 		{
+			"name": "[concat(parameters('factoryName'), '/pl_cleansedtostrucutred')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Data flow1",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "ds_cleansed_to_strucutred",
+								"type": "DataFlowReference",
+								"parameters": {},
+								"datasetParameters": {
+									"orderscleansed": {},
+									"orderitemscleansed": {},
+									"productscleansed": {},
+									"storescleansed": {},
+									"sink1": {},
+									"sink2": {},
+									"sink3": {}
+								}
+							},
+							"staging": {},
+							"compute": {
+								"coreCount": 8,
+								"computeType": "General"
+							},
+							"traceLevel": "Fine"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/dataflows/ds_cleansed_to_strucutred')]"
+			]
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/pl_landingtoraw')]",
 			"type": "Microsoft.DataFactory/factories/pipelines",
 			"apiVersion": "2018-06-01",
@@ -316,6 +367,313 @@
 				"[concat(variables('factoryId'), '/datasets/ds_stores_sink')]",
 				"[concat(variables('factoryId'), '/datasets/ds_products_source')]",
 				"[concat(variables('factoryId'), '/datasets/ds_products_sink')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/pl_rawtocleansed')]",
+			"type": "Microsoft.DataFactory/factories/pipelines",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"activities": [
+					{
+						"name": "Data flow1",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "DFordersRawToCleansed",
+								"type": "DataFlowReference",
+								"parameters": {},
+								"datasetParameters": {
+									"ordersraw": {},
+									"orderitemsraw": {},
+									"customersraw": {},
+									"productsraw": {},
+									"storesraw": {},
+									"orderssink": {},
+									"orderitemssink": {},
+									"customerssink": {},
+									"productssink": {},
+									"storessink": {}
+								}
+							},
+							"staging": {},
+							"compute": {
+								"coreCount": 8,
+								"computeType": "General"
+							},
+							"traceLevel": "Fine"
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/dataflows/DFordersRawToCleansed')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ds_cleansed_customers')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_orderitems_sink",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "03 Cleansed"
+				},
+				"annotations": [],
+				"type": "Parquet",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"folderPath": "customers",
+						"fileSystem": "cleansed"
+					},
+					"compressionCodec": "snappy"
+				},
+				"schema": [
+					{
+						"name": "CUSTOMER_ID",
+						"type": "INT32"
+					},
+					{
+						"name": "EMAIL_ADDRESS",
+						"type": "UTF8"
+					},
+					{
+						"name": "FULL_NAME",
+						"type": "UTF8"
+					},
+					{
+						"name": "updated_timestamp",
+						"type": "INT96"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_orderitems_sink')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ds_cleansed_orderitems')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_orderitems_sink",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "03 Cleansed"
+				},
+				"annotations": [],
+				"type": "Parquet",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"folderPath": "orderitems",
+						"fileSystem": "cleansed"
+					},
+					"compressionCodec": "snappy"
+				},
+				"schema": [
+					{
+						"name": "ORDER_ID",
+						"type": "INT32"
+					},
+					{
+						"name": "LINE_ITEM_ID",
+						"type": "INT_16"
+					},
+					{
+						"name": "PRODUCT_ID",
+						"type": "INT32"
+					},
+					{
+						"name": "UNIT_PRICE",
+						"type": "DOUBLE"
+					},
+					{
+						"name": "QUANTITY",
+						"type": "INT32"
+					},
+					{
+						"name": "updated_timestamp",
+						"type": "INT96"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_orderitems_sink')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ds_cleansed_orders')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_orderitems_sink",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "03 Cleansed"
+				},
+				"annotations": [],
+				"type": "Parquet",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"folderPath": "orders",
+						"fileSystem": "cleansed"
+					},
+					"compressionCodec": "snappy"
+				},
+				"schema": [
+					{
+						"name": "order_id",
+						"type": "INT32"
+					},
+					{
+						"name": "order_date",
+						"type": "DATE"
+					},
+					{
+						"name": "customer_id",
+						"type": "INT32"
+					},
+					{
+						"name": "order_status",
+						"type": "UTF8"
+					},
+					{
+						"name": "store_id",
+						"type": "INT32"
+					},
+					{
+						"name": "updated_timestamp",
+						"type": "INT96"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_orderitems_sink')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ds_cleansed_products')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_orderitems_sink",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "03 Cleansed"
+				},
+				"annotations": [],
+				"type": "Parquet",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"folderPath": "products",
+						"fileSystem": "cleansed"
+					},
+					"compressionCodec": "snappy"
+				},
+				"schema": [
+					{
+						"name": "PRODUCT_ID",
+						"type": "INT_16"
+					},
+					{
+						"name": "PRODUCT_NAME",
+						"type": "UTF8"
+					},
+					{
+						"name": "UNIT_PRICE",
+						"type": "DOUBLE"
+					},
+					{
+						"name": "product_id",
+						"type": "INT32"
+					},
+					{
+						"name": "unit_price",
+						"type": "DOUBLE"
+					},
+					{
+						"name": "updated_timestamp",
+						"type": "INT96"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_orderitems_sink')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ds_cleansed_stores')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_orderitems_sink",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "03 Cleansed"
+				},
+				"annotations": [],
+				"type": "Parquet",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"folderPath": "stores",
+						"fileSystem": "cleansed"
+					},
+					"compressionCodec": "snappy"
+				},
+				"schema": [
+					{
+						"name": "store_id",
+						"type": "INT32"
+					},
+					{
+						"name": "store_name",
+						"type": "UTF8"
+					},
+					{
+						"name": "latitude",
+						"type": "DOUBLE"
+					},
+					{
+						"name": "longitude",
+						"type": "DOUBLE"
+					},
+					{
+						"name": "updated_timestamp",
+						"type": "INT96"
+					}
+				]
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_orderitems_sink')]"
 			]
 		},
 		{
@@ -665,6 +1023,90 @@
 			]
 		},
 		{
+			"name": "[concat(parameters('factoryName'), '/ds_structured_orders')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_orderitems_sink",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "04 Structured"
+				},
+				"annotations": [],
+				"type": "Parquet",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"folderPath": "orders",
+						"fileSystem": "structured"
+					},
+					"compressionCodec": "snappy"
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_orderitems_sink')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ds_structured_products')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_orderitems_sink",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "04 Structured"
+				},
+				"annotations": [],
+				"type": "Parquet",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"folderPath": "products",
+						"fileSystem": "structured"
+					},
+					"compressionCodec": "snappy"
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_orderitems_sink')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ds_structured_stores')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"linkedServiceName": {
+					"referenceName": "ls_orderitems_sink",
+					"type": "LinkedServiceReference"
+				},
+				"folder": {
+					"name": "04 Structured"
+				},
+				"annotations": [],
+				"type": "Parquet",
+				"typeProperties": {
+					"location": {
+						"type": "AzureBlobFSLocation",
+						"folderPath": "stores",
+						"fileSystem": "structured"
+					},
+					"compressionCodec": "snappy"
+				},
+				"schema": []
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/linkedServices/ls_orderitems_sink')]"
+			]
+		},
+		{
 			"name": "[concat(parameters('factoryName'), '/ls_orderitems_sink')]",
 			"type": "Microsoft.DataFactory/factories/linkedServices",
 			"apiVersion": "2018-06-01",
@@ -693,221 +1135,6 @@
 				}
 			},
 			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/ds_cleansed_orders')]",
-			"type": "Microsoft.DataFactory/factories/datasets",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"linkedServiceName": {
-					"referenceName": "ls_orderitems_sink",
-					"type": "LinkedServiceReference"
-				},
-				"folder": {
-					"name": "03 cleansed"
-				},
-				"annotations": [],
-				"type": "Parquet",
-				"typeProperties": {
-					"location": {
-						"type": "AzureBlobFSLocation",
-						"folderPath": "orders",
-						"fileSystem": "cleansed"
-					},
-					"compressionCodec": "snappy"
-				},
-				"schema": [
-					{
-						"name": "ORDER_ID",
-						"type": "UTF8"
-					},
-					{
-						"name": "ORDER_DATETIME",
-						"type": "UTF8"
-					},
-					{
-						"name": "CUSTOMER_ID",
-						"type": "UTF8"
-					},
-					{
-						"name": "STORE_ID",
-						"type": "UTF8"
-					},
-					{
-						"name": "updated_timestamp",
-						"type": "INT96"
-					},
-					{
-						"name": "ORDER_STATUS",
-						"type": "UTF8"
-					}
-				]
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/linkedServices/ls_orderitems_sink')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/ds_cleansed_orderitems')]",
-			"type": "Microsoft.DataFactory/factories/datasets",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"linkedServiceName": {
-					"referenceName": "ls_orderitems_sink",
-					"type": "LinkedServiceReference"
-				},
-				"folder": {
-					"name": "03 cleansed"
-				},
-				"annotations": [],
-				"type": "Parquet",
-				"typeProperties": {
-					"location": {
-						"type": "AzureBlobFSLocation",
-						"folderPath": "orderitems",
-						"fileSystem": "cleansed"
-					},
-					"compressionCodec": "snappy"
-				},
-				"schema": []
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/linkedServices/ls_orderitems_sink')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/ds_cleansed_customers')]",
-			"type": "Microsoft.DataFactory/factories/datasets",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"linkedServiceName": {
-					"referenceName": "ls_orderitems_sink",
-					"type": "LinkedServiceReference"
-				},
-				"folder": {
-					"name": "03 cleansed"
-				},
-				"annotations": [],
-				"type": "Parquet",
-				"typeProperties": {
-					"location": {
-						"type": "AzureBlobFSLocation",
-						"folderPath": "orderitems",
-						"fileSystem": "cleansed"
-					},
-					"compressionCodec": "snappy"
-				},
-				"schema": []
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/linkedServices/ls_orderitems_sink')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/ds_cleansed_products')]",
-			"type": "Microsoft.DataFactory/factories/datasets",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"linkedServiceName": {
-					"referenceName": "ls_orderitems_sink",
-					"type": "LinkedServiceReference"
-				},
-				"folder": {
-					"name": "03 cleansed"
-				},
-				"annotations": [],
-				"type": "Parquet",
-				"typeProperties": {
-					"location": {
-						"type": "AzureBlobFSLocation",
-						"folderPath": "products",
-						"fileSystem": "cleansed"
-					},
-					"compressionCodec": "snappy"
-				},
-				"schema": [
-					{
-						"name": "ORDER_ID",
-						"type": "UTF8"
-					},
-					{
-						"name": "ORDER_DATETIME",
-						"type": "UTF8"
-					},
-					{
-						"name": "CUSTOMER_ID",
-						"type": "UTF8"
-					},
-					{
-						"name": "STORE_ID",
-						"type": "UTF8"
-					},
-					{
-						"name": "updated_timestamp",
-						"type": "INT96"
-					},
-					{
-						"name": "ORDER_STATUS",
-						"type": "UTF8"
-					}
-				]
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/linkedServices/ls_orderitems_sink')]"
-			]
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/ds_cleansed_stores')]",
-			"type": "Microsoft.DataFactory/factories/datasets",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"linkedServiceName": {
-					"referenceName": "ls_orderitems_sink",
-					"type": "LinkedServiceReference"
-				},
-				"folder": {
-					"name": "03 cleansed"
-				},
-				"annotations": [],
-				"type": "Parquet",
-				"typeProperties": {
-					"location": {
-						"type": "AzureBlobFSLocation",
-						"folderPath": "stores",
-						"fileSystem": "cleansed"
-					},
-					"compressionCodec": "snappy"
-				},
-				"schema": [
-					{
-						"name": "ORDER_ID",
-						"type": "UTF8"
-					},
-					{
-						"name": "ORDER_DATETIME",
-						"type": "UTF8"
-					},
-					{
-						"name": "CUSTOMER_ID",
-						"type": "UTF8"
-					},
-					{
-						"name": "STORE_ID",
-						"type": "UTF8"
-					},
-					{
-						"name": "updated_timestamp",
-						"type": "INT96"
-					},
-					{
-						"name": "ORDER_STATUS",
-						"type": "UTF8"
-					}
-				]
-			},
-			"dependsOn": [
-				"[concat(variables('factoryId'), '/linkedServices/ls_orderitems_sink')]"
-			]
 		},
 		{
 			"name": "[concat(parameters('factoryName'), '/DFordersRawToCleansed')]",
@@ -1085,22 +1312,17 @@
 						"     ),",
 						"     skipDuplicateMapInputs: false,",
 						"     skipDuplicateMapOutputs: false) ~> ordersselect",
-						"orderitemsraw derive(product_id = toInteger(PRODUCT_ID),",
-						"          unit_price = toDouble(UNIT_PRICE),",
-						"          quantity = toInteger(QUANTITY),",
-						"          updated_timestamp = currentUTC()) ~> orderitemscast",
-						"orderitemscast select(mapColumn(",
-						"          product_id,",
-						"          unit_price,",
-						"          quantity,",
-						"          updated_timestamp",
-						"     ),",
-						"     skipDuplicateMapInputs: false,",
+						"orderitemsraw derive(PRODUCT_ID = toInteger(PRODUCT_ID),",
+						"          UNIT_PRICE = toDouble(UNIT_PRICE),",
+						"          QUANTITY = toInteger(QUANTITY),",
+						"          updated_timestamp = currentUTC(),",
+						"          ORDER_ID = toInteger(ORDER_ID)) ~> orderitemscast",
+						"orderitemscast select(skipDuplicateMapInputs: false,",
 						"     skipDuplicateMapOutputs: false) ~> orderitemsselect",
 						"customersraw derive(CUSTOMER_ID = toInteger(CUSTOMER_ID),",
 						"          updated_timestamp = currentUTC()) ~> customersderived",
-						"productsraw derive(product_id = toInteger(PRODUCT_ID),",
-						"          unit_price = toDouble(UNIT_PRICE),",
+						"productsraw derive(PRODUCT_ID = toInteger(PRODUCT_ID),",
+						"          UNIT_PRICE = toDouble(UNIT_PRICE),",
 						"          updated_timestamp = currentUTC()) ~> productscast",
 						"storesraw derive(latitude = toDouble(LATITUDE),",
 						"          longitude = toDouble(LONGITUDE),",
@@ -1118,12 +1340,12 @@
 						"ordersselect sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     input(",
-						"          ORDER_ID as string,",
-						"          ORDER_DATETIME as string,",
-						"          CUSTOMER_ID as string,",
-						"          STORE_ID as string,",
-						"          updated_timestamp as timestamp,",
-						"          ORDER_STATUS as string",
+						"          order_id as integer,",
+						"          order_date as date,",
+						"          customer_id as integer,",
+						"          order_status as string,",
+						"          store_id as integer,",
+						"          updated_timestamp as timestamp",
 						"     ),",
 						"     format: 'parquet',",
 						"     umask: 0022,",
@@ -1131,12 +1353,26 @@
 						"     postCommands: []) ~> orderssink",
 						"orderitemsselect sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
+						"     input(",
+						"          ORDER_ID as integer,",
+						"          LINE_ITEM_ID as short,",
+						"          PRODUCT_ID as integer,",
+						"          UNIT_PRICE as double,",
+						"          QUANTITY as integer,",
+						"          updated_timestamp as timestamp",
+						"     ),",
 						"     format: 'parquet',",
 						"     umask: 0022,",
 						"     preCommands: [],",
 						"     postCommands: []) ~> orderitemssink",
 						"customersderived sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
+						"     input(",
+						"          CUSTOMER_ID as integer,",
+						"          EMAIL_ADDRESS as string,",
+						"          FULL_NAME as string,",
+						"          updated_timestamp as timestamp",
+						"     ),",
 						"     format: 'parquet',",
 						"     umask: 0022,",
 						"     preCommands: [],",
@@ -1144,12 +1380,12 @@
 						"productscast sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     input(",
-						"          ORDER_ID as string,",
-						"          ORDER_DATETIME as string,",
-						"          CUSTOMER_ID as string,",
-						"          STORE_ID as string,",
-						"          updated_timestamp as timestamp,",
-						"          ORDER_STATUS as string",
+						"          PRODUCT_ID as short,",
+						"          PRODUCT_NAME as string,",
+						"          UNIT_PRICE as double,",
+						"          product_id as integer,",
+						"          unit_price as double,",
+						"          updated_timestamp as timestamp",
 						"     ),",
 						"     format: 'parquet',",
 						"     umask: 0022,",
@@ -1158,12 +1394,11 @@
 						"storesselect sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     input(",
-						"          ORDER_ID as string,",
-						"          ORDER_DATETIME as string,",
-						"          CUSTOMER_ID as string,",
-						"          STORE_ID as string,",
-						"          updated_timestamp as timestamp,",
-						"          ORDER_STATUS as string",
+						"          store_id as integer,",
+						"          store_name as string,",
+						"          latitude as double,",
+						"          longitude as double,",
+						"          updated_timestamp as timestamp",
 						"     ),",
 						"     format: 'parquet',",
 						"     umask: 0022,",
@@ -1186,57 +1421,206 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/pl_rawtocleansed')]",
-			"type": "Microsoft.DataFactory/factories/pipelines",
+			"name": "[concat(parameters('factoryName'), '/ds_cleansed_to_strucutred')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
 			"apiVersion": "2018-06-01",
 			"properties": {
-				"activities": [
-					{
-						"name": "Data flow1",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "ds_cleansed_orders",
+								"type": "DatasetReference"
+							},
+							"name": "orderscleansed"
 						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "DFordersRawToCleansed",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"ordersraw": {},
-									"orderitemsraw": {},
-									"customersraw": {},
-									"productsraw": {},
-									"storesraw": {},
-									"orderssink": {},
-									"orderitemssink": {},
-									"customerssink": {},
-									"productssink": {},
-									"storessink": {}
-								}
+						{
+							"dataset": {
+								"referenceName": "ds_cleansed_orderitems",
+								"type": "DatasetReference"
 							},
-							"staging": {},
-							"compute": {
-								"coreCount": 8,
-								"computeType": "General"
+							"name": "orderitemscleansed"
+						},
+						{
+							"dataset": {
+								"referenceName": "ds_cleansed_products",
+								"type": "DatasetReference"
 							},
-							"traceLevel": "Fine"
+							"name": "productscleansed"
+						},
+						{
+							"dataset": {
+								"referenceName": "ds_cleansed_stores",
+								"type": "DatasetReference"
+							},
+							"name": "storescleansed"
 						}
-					}
-				],
-				"policy": {
-					"elapsedTimeMetric": {}
-				},
-				"annotations": []
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "ds_structured_products",
+								"type": "DatasetReference"
+							},
+							"name": "sink1"
+						},
+						{
+							"dataset": {
+								"referenceName": "ds_structured_stores",
+								"type": "DatasetReference"
+							},
+							"name": "sink2"
+						},
+						{
+							"dataset": {
+								"referenceName": "ds_structured_orders",
+								"type": "DatasetReference"
+							},
+							"name": "sink3"
+						}
+					],
+					"transformations": [
+						{
+							"name": "ordersorderitemsjoin"
+						},
+						{
+							"name": "select1"
+						},
+						{
+							"name": "derivedColumn1"
+						},
+						{
+							"name": "select2"
+						},
+						{
+							"name": "derivedColumn2"
+						},
+						{
+							"name": "derivedColumn3"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          order_id as integer,",
+						"          order_date as date,",
+						"          customer_id as integer,",
+						"          order_status as string,",
+						"          store_id as integer,",
+						"          updated_timestamp as timestamp",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'parquet') ~> orderscleansed",
+						"source(output(",
+						"          ORDER_ID as integer,",
+						"          LINE_ITEM_ID as short,",
+						"          PRODUCT_ID as integer,",
+						"          UNIT_PRICE as double,",
+						"          QUANTITY as integer,",
+						"          updated_timestamp as timestamp",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'parquet') ~> orderitemscleansed",
+						"source(output(",
+						"          PRODUCT_ID as short,",
+						"          PRODUCT_NAME as string,",
+						"          UNIT_PRICE as double,",
+						"          product_id as integer,",
+						"          unit_price as double,",
+						"          updated_timestamp as timestamp",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'parquet') ~> productscleansed",
+						"source(output(",
+						"          store_id as integer,",
+						"          store_name as string,",
+						"          latitude as double,",
+						"          longitude as double,",
+						"          updated_timestamp as timestamp",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'parquet') ~> storescleansed",
+						"orderscleansed, orderitemscleansed join(orderscleansed@order_id == orderitemscleansed@ORDER_ID,",
+						"     joinType:'left',",
+						"     matchType:'exact',",
+						"     ignoreSpaces: false,",
+						"     broadcast: 'auto')~> ordersorderitemsjoin",
+						"ordersorderitemsjoin select(mapColumn(",
+						"          order_id = orderscleansed@order_id,",
+						"          order_date,",
+						"          customer_id,",
+						"          order_status,",
+						"          store_id,",
+						"          updated_timestamp = orderscleansed@updated_timestamp,",
+						"          LINE_ITEM_ID,",
+						"          PRODUCT_ID,",
+						"          UNIT_PRICE,",
+						"          QUANTITY",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select1",
+						"select1 derive(SUBTOTAL = UNIT_PRICE * QUANTITY,",
+						"          updated_timestamp = currentUTC()) ~> derivedColumn1",
+						"derivedColumn1 select(mapColumn(",
+						"          order_id,",
+						"          order_date,",
+						"          customer_id,",
+						"          order_status,",
+						"          store_id,",
+						"          updated_timestamp,",
+						"          LINE_ITEM_ID,",
+						"          PRODUCT_ID,",
+						"          UNIT_PRICE,",
+						"          QUANTITY,",
+						"          SUBTOTAL",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select2",
+						"productscleansed derive(updated_timestamp = currentUTC()) ~> derivedColumn2",
+						"storescleansed derive(updated_timestamp = currentUTC()) ~> derivedColumn3",
+						"derivedColumn2 sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     format: 'parquet',",
+						"     umask: 0022,",
+						"     preCommands: [],",
+						"     postCommands: [],",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> sink1",
+						"derivedColumn3 sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     format: 'parquet',",
+						"     umask: 0022,",
+						"     preCommands: [],",
+						"     postCommands: [],",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> sink2",
+						"select2 sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     format: 'parquet',",
+						"     umask: 0022,",
+						"     preCommands: [],",
+						"     postCommands: [],",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> sink3"
+					]
+				}
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/dataflows/DFordersRawToCleansed')]"
+				"[concat(variables('factoryId'), '/datasets/ds_cleansed_orders')]",
+				"[concat(variables('factoryId'), '/datasets/ds_cleansed_orderitems')]",
+				"[concat(variables('factoryId'), '/datasets/ds_cleansed_products')]",
+				"[concat(variables('factoryId'), '/datasets/ds_cleansed_stores')]",
+				"[concat(variables('factoryId'), '/datasets/ds_structured_products')]",
+				"[concat(variables('factoryId'), '/datasets/ds_structured_stores')]",
+				"[concat(variables('factoryId'), '/datasets/ds_structured_orders')]"
 			]
 		}
 	]
