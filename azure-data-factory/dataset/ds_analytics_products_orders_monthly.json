@@ -1,0 +1,23 @@
+{
+	"name": "ds_analytics_products_orders_monthly",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_orderitems_sink",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "05 Analytics"
+		},
+		"annotations": [],
+		"type": "Parquet",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"folderPath": "stores_orders_montly",
+				"fileSystem": "analytics"
+			},
+			"compressionCodec": "snappy"
+		},
+		"schema": []
+	}
+}
