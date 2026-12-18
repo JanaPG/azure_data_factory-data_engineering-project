@@ -243,8 +243,6 @@
 				"          PRODUCT_ID as short,",
 				"          PRODUCT_NAME as string,",
 				"          UNIT_PRICE as double,",
-				"          product_id as integer,",
-				"          unit_price as double,",
 				"          updated_timestamp as timestamp",
 				"     ),",
 				"     format: 'parquet',",

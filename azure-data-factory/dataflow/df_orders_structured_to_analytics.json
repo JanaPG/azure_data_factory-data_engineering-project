@@ -26,13 +26,40 @@
 					"name": "orders"
 				}
 			],
-			"sinks": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "ds_analytics_products_orders_monthly",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_analytics_stores_orders_monthly",
+						"type": "DatasetReference"
+					},
+					"name": "sink2"
+				}
+			],
 			"transformations": [
 				{
 					"name": "filter1"
 				},
 				{
 					"name": "derivedColumn1"
+				},
+				{
+					"name": "join1"
+				},
+				{
+					"name": "aggregate1"
+				},
+				{
+					"name": "join2"
+				},
+				{
+					"name": "aggregate2"
 				}
 			],
 			"scriptLines": [
@@ -40,8 +67,6 @@
 				"          PRODUCT_ID as short,",
 				"          PRODUCT_NAME as string,",
 				"          UNIT_PRICE as double,",
-				"          product_id as integer,",
-				"          unit_price as double,",
 				"          updated_timestamp as timestamp",
 				"     ),",
 				"     allowSchemaDrift: true,",
@@ -77,7 +102,47 @@
 				"     ignoreNoFilesFound: false,",
 				"     format: 'parquet') ~> orders",
 				"orders filter(order_status != 'CANCELLED') ~> filter1",
-				"filter1 derive(MONTH_YEAR = ERROR_FUNCTION('')) ~> derivedColumn1"
+				"filter1 derive(MONTH_YEAR = toString(order_date,'MM-yyyy')) ~> derivedColumn1",
+				"products, derivedColumn1 join(products@PRODUCT_ID == orders@PRODUCT_ID,",
+				"     joinType:'inner',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> join1",
+				"join1 aggregate(groupBy(PRODUCT_NAME,",
+				"          MONTH_YEAR,",
+				"          order_status),",
+				"     total_amount = round(sum(SUBTOTAL),2)) ~> aggregate1",
+				"stores, derivedColumn1 join(stores@store_id == orders@store_id,",
+				"     joinType:'inner',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> join2",
+				"join2 aggregate(groupBy(store_name,",
+				"          latitude,",
+				"          longitude,",
+				"          order_status,",
+				"          MONTH_YEAR),",
+				"     TOTAL_AMOUNT = round(sum(SUBTOTAL),2)) ~> aggregate2",
+				"aggregate1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     format: 'parquet',",
+				"     partitionFileNames:['products_monthly_analytics.csv'],",
+				"     umask: 0022,",
+				"     preCommands: [],",
+				"     postCommands: [],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1)) ~> sink1",
+				"aggregate2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     format: 'parquet',",
+				"     partitionFileNames:['stores_monthly.csv'],",
+				"     umask: 0022,",
+				"     preCommands: [],",
+				"     postCommands: [],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1)) ~> sink2"
 			]
 		}
 	}

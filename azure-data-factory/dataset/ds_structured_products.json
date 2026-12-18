@@ -18,6 +18,23 @@
 			},
 			"compressionCodec": "snappy"
 		},
-		"schema": []
+		"schema": [
+			{
+				"name": "PRODUCT_ID",
+				"type": "INT_16"
+			},
+			{
+				"name": "PRODUCT_NAME",
+				"type": "UTF8"
+			},
+			{
+				"name": "UNIT_PRICE",
+				"type": "DOUBLE"
+			},
+			{
+				"name": "updated_timestamp",
+				"type": "INT96"
+			}
+		]
 	}
 }

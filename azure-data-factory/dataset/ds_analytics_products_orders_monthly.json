@@ -13,7 +13,7 @@
 		"typeProperties": {
 			"location": {
 				"type": "AzureBlobFSLocation",
-				"folderPath": "stores_orders_montly",
+				"folderPath": "products_orders_monthly",
 				"fileSystem": "analytics"
 			},
 			"compressionCodec": "snappy"

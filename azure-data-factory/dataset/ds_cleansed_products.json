@@ -32,14 +32,6 @@
 				"type": "DOUBLE"
 			},
 			{
-				"name": "product_id",
-				"type": "INT32"
-			},
-			{
-				"name": "unit_price",
-				"type": "DOUBLE"
-			},
-			{
 				"name": "updated_timestamp",
 				"type": "INT96"
 			}
