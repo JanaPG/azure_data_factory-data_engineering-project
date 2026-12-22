@@ -44,6 +44,8 @@
 			{
 				"name": "Execute Pipeline1_copy2",
 				"type": "ExecutePipeline",
+				"state": "Inactive",
+				"onInactiveMarkAs": "Succeeded",
 				"dependsOn": [
 					{
 						"activity": "Execute Pipeline1_copy3",

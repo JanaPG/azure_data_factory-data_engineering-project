@@ -6,13 +6,17 @@
 			"type": "LinkedServiceReference"
 		},
 		"folder": {
-			"name": "01 Landing"
+			"name": "02 RAW"
 		},
 		"annotations": [],
 		"type": "DelimitedText",
 		"typeProperties": {
 			"location": {
 				"type": "AzureBlobFSLocation",
+				"folderPath": {
+					"value": "@formatDateTime(utcNow(),'yyyy-MM-dd')",
+					"type": "Expression"
+				},
 				"fileSystem": "raw"
 			},
 			"columnDelimiter": ",",

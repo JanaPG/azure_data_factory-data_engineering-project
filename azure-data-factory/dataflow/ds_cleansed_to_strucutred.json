@@ -169,6 +169,7 @@
 				"          updated_timestamp as timestamp",
 				"     ),",
 				"     format: 'parquet',",
+				"     partitionFileNames:['products.parquet'],",
 				"     umask: 0022,",
 				"     preCommands: [],",
 				"     postCommands: [],",
@@ -179,15 +180,18 @@
 				"          PRODUCT_NAME,",
 				"          UNIT_PRICE,",
 				"          updated_timestamp",
-				"     )) ~> sink1",
+				"     ),",
+				"     partitionBy('hash', 1)) ~> sink1",
 				"derivedColumn3 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     format: 'parquet',",
+				"     partitionFileNames:['stores.parquet'],",
 				"     umask: 0022,",
 				"     preCommands: [],",
 				"     postCommands: [],",
 				"     skipDuplicateMapInputs: true,",
-				"     skipDuplicateMapOutputs: true) ~> sink2",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1)) ~> sink2",
 				"select2 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     format: 'parquet',",
@@ -195,7 +199,11 @@
 				"     preCommands: [],",
 				"     postCommands: [],",
 				"     skipDuplicateMapInputs: true,",
-				"     skipDuplicateMapOutputs: true) ~> sink3"
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('key',",
+				"          0,",
+				"          order_date",
+				"     )) ~> sink3"
 			]
 		}
 	}

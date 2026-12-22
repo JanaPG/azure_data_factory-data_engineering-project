@@ -6,7 +6,7 @@
 			"type": "LinkedServiceReference"
 		},
 		"folder": {
-			"name": "02 Raw"
+			"name": "01 Landing"
 		},
 		"annotations": [],
 		"type": "Parquet",
